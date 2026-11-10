@@ -110,8 +110,3 @@ se documenta en su propio archivo con comentarios Scaladoc.
 | `persistence` | Guardar y listar el historial con JDBC |
 | `launcher` | Los tres tamaños eligen A, B y C; **Java invoca a Scala** mediante el mismo contrato |
 
-## 7. Plan de entregas
-
-- [x] Semana 9 (30 %): GitHub, problema, requisitos, UML, POM, contrato y dos plugins Java
-- [x] Semana 14 (60 %): core adaptativo, Reflection, plugin Scala, JDBC, Doxygen y primer escenario
-- [ ] Semana 18: configuración JSON, tres escenarios, reporte de cobertura, `docs/architecture.md`, `.env.example` y presentación
