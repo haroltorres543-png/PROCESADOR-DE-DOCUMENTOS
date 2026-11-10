@@ -1,0 +1,7 @@
+*.iml
+.env
+.idea/
+.vscode/
+data/
+docs/doxygen/
+target/

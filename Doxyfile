@@ -1,0 +1,25 @@
+# Doxyfile mínimo del proyecto. Generar la documentación con:  doxygen Doxyfile
+# Resultado: docs/doxygen/html/index.html
+PROJECT_NAME           = "Analizador adaptativo de texto"
+PROJECT_BRIEF          = "Sistema Java + Scala con plugins intercambiables"
+OUTPUT_DIRECTORY       = docs/doxygen
+
+# Qué documentar
+INPUT                  = plugin-api adaptive-core plugins-java persistence launcher
+FILE_PATTERNS          = *.java
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */test/* */target/*
+EXTRACT_ALL            = YES
+OPTIMIZE_OUTPUT_JAVA   = YES
+JAVADOC_AUTOBRIEF      = YES
+
+# Diagramas de herencia y dependencias (requiere Graphviz)
+HAVE_DOT               = YES
+UML_LOOK               = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+CALL_GRAPH             = NO
+
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+QUIET                  = YES
