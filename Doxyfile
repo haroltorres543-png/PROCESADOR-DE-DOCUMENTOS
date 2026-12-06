@@ -1,25 +1,41 @@
-# Doxyfile mínimo del proyecto. Generar la documentación con:  doxygen Doxyfile
+# Doxyfile del proyecto. Generar la documentación con:  doxygen Doxyfile
 # Resultado: docs/doxygen/html/index.html
+DOXYFILE_ENCODING      = UTF-8
+INPUT_ENCODING         = UTF-8
 PROJECT_NAME           = "Analizador adaptativo de texto"
 PROJECT_BRIEF          = "Sistema Java + Scala con plugins intercambiables"
 OUTPUT_DIRECTORY       = docs/doxygen
 
-# Qué documentar
-INPUT                  = plugin-api adaptive-core plugins-java persistence launcher
-FILE_PATTERNS          = *.java
+# Qué documentar (el README es la portada)
+INPUT                  = README.md plugin-api adaptive-core plugins-java persistence launcher
+FILE_PATTERNS          = *.java *.md
 RECURSIVE              = YES
 EXCLUDE_PATTERNS       = */test/* */target/*
+USE_MDFILE_AS_MAINPAGE = README.md
 EXTRACT_ALL            = YES
 OPTIMIZE_OUTPUT_JAVA   = YES
 JAVADOC_AUTOBRIEF      = YES
 
+# Avisos: muestra qué clases y métodos te faltan por comentar
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_LOGFILE           = docs/doxygen/warnings.log
+
 # Diagramas de herencia y dependencias (requiere Graphviz)
 HAVE_DOT               = YES
+# En Windows, si no encuentra Graphviz, quita el # y ajusta la ruta:
+# DOT_PATH             = C:/Program Files/Graphviz/bin
 UML_LOOK               = YES
 CLASS_GRAPH            = YES
 COLLABORATION_GRAPH    = YES
+GRAPHICAL_HIERARCHY    = YES
 CALL_GRAPH             = NO
+CALLER_GRAPH           = NO
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
 
+# Salida
 GENERATE_HTML          = YES
+GENERATE_TREEVIEW      = YES
 GENERATE_LATEX         = NO
-QUIET                  = YES
