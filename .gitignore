@@ -1,7 +1,31 @@
+# IDE
 *.iml
-.env
 .idea/
 .vscode/
-data/
-docs/doxygen/
+.classpath
+.project
+.settings/
+out/
+
+# Scala (Metals / Bloop)
+.metals/
+.bloop/
+.bsp/
+.scala-build/
+
+# Secretos (se sube solo .env.example)
+.env
+
+# Generado por Maven y Doxygen
 target/
+docs/doxygen/
+
+# Base de datos local (H2)
+data/
+*.mv.db
+*.trace.db
+
+# Sistema y logs
+.DS_Store
+Thumbs.db
+*.log
