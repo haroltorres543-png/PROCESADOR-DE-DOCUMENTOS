@@ -13,23 +13,23 @@ y elige la implementación adecuada sin modificar el resto de la aplicación.
 |---|---|
 | RF-01 | El sistema recibe la ruta de un archivo de texto como entrada. |
 | RF-02 | El monitor mide el tamaño del archivo en bytes. |
-| RF-03 | Una regla elige el plugin según el tamaño: menos de 10 KB → A; de 10 KB a 1 MB → B; más de 1 MB → C. |
+| RF-03 | La regla por tamaño elige el plugin: menos de 10 KB → A; de 10 KB a 1 MB → B; más de 1 MB → C. |
 | RF-04 | El plugin elegido se descubre, valida y crea por nombre mediante Reflection (`CargadorPlugins`). |
 | RF-05 | El plugin analiza el archivo y devuelve un `ResultadoAnalisis` (palabras, líneas y, según el plugin, la palabra más frecuente). |
 | RF-06 | El sistema registra cada ejecución: archivo, tamaño, plugin usado, motivo y resultado. |
 | RF-07 | El registro se guarda en una base de datos H2 mediante JDBC. |
-| RF-08 | El historial se puede consultar (listar). |
+| RF-08 | El historial se puede consultar (listar y ver una ejecución). |
 | RF-09 | Un plugin nuevo se puede agregar sin modificar el core. |
 
-## 3. Requisitos funcionales pendientes (entrega final, semana 18)
+## 3. Requisitos de la entrega final (semana 18)
 
 | ID | Requisito |
 |---|---|
-| RF-10 | Segunda métrica de monitoreo (por ejemplo, cantidad de líneas o tiempo de ejecución). |
-| RF-11 | Segunda regla de adaptación. |
-| RF-12 | Tres escenarios ejecutables que muestren el cambio automático de plugin. |
-| RF-13 | CRUD completo del historial (crear, listar, actualizar y eliminar). |
-| RF-14 | Configuración en JSON (nombres de plugins y umbrales). |
+| RF-10 | Segunda métrica de monitoreo: la latencia (milisegundos) del análisis anterior. |
+| RF-11 | Segunda regla de adaptación: si la latencia supera el límite, se usa el plugin ligero (C). |
+| RF-12 | Tres escenarios ejecutables que muestren el cambio automático de plugin (`escenario 1`, `2`, `3`). |
+| RF-13 | CRUD completo del historial: crear, listar y ver, actualizar el motivo, eliminar uno o todos. |
+| RF-14 | Configuración en JSON (`config/adaptativo.json`): nombres de plugins y límites. |
 
 ## 4. Requisitos no funcionales
 
@@ -48,7 +48,9 @@ y elige la implementación adecuada sin modificar el resto de la aplicación.
 - Al menos un plugin escrito en Scala y dos en Java, intercambiables por el mismo contrato.
 - Los umbrales usan 1 KB = 1024 bytes. Un archivo de exactamente 10 KB usa el plugin B, y uno de exactamente 1 MB también.
 
-## 6. Criterios de aceptación del 60 % (semana 14)
-- [x] Core adaptativo, Reflection, plugin Scala, JDBC, Doxygen y primer escenario.
+## 6. Criterios de aceptación
+- [x] Core adaptativo, Reflection, plugin Scala, JDBC, Doxygen y primer escenario (60 %).
+- [x] Dos métricas, dos reglas y tres escenarios.
+- [x] Configuración JSON y CRUD completo.
 - [ ] `./mvnw clean verify` termina en BUILD SUCCESS desde un clon limpio del repositorio.
-- [ ] Java invoca el plugin Scala mediante el mismo contrato (prueba del `launcher`).
+- [x] Java invoca el plugin Scala mediante el mismo contrato (prueba del `launcher`).

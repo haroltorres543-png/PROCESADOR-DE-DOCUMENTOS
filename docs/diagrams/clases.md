@@ -11,7 +11,6 @@ classDiagram
         +nombre() String
         +analizar(Path archivo) ResultadoAnalisis
     }
-
     class ResultadoAnalisis {
         <<inmutable>>
         -long palabras
@@ -19,37 +18,40 @@ classDiagram
         -String palabraFrecuente
         +basico(long, long)$ ResultadoAnalisis
         +completo(long, long, String)$ ResultadoAnalisis
-        +getPalabras() long
-        +getLineas() long
         +getPalabraFrecuente() Optional~String~
     }
-
     class AnalizadorBase {
         <<abstract>>
         +analizar(Path) ResultadoAnalisis
         #procesar(Path)* ResultadoAnalisis
         #palabrasDe(String)$ Stream~String~
-        #masFrecuente(Map)$ Optional~String~
     }
-    class AnalizadorCompleto {
-        #procesar(Path) ResultadoAnalisis
-    }
-    class AnalizadorPorLineas {
-        #procesar(Path) ResultadoAnalisis
-    }
+    class AnalizadorCompleto
+    class AnalizadorPorLineas
     class AnalizadorRapido {
         <<Scala>>
-        +analizar(Path) ResultadoAnalisis
     }
 
     class MonitorTamano {
-        +medir(Path archivo) long
+        +medir(Path) long
+    }
+    class MonitorLatencia {
+        +ultimaMs() long
+        +registrar(long)
+    }
+    class Metricas {
+        <<record>>
+        +tamanoBytes long
+        +latenciaUltimaMs long
+    }
+    class Regla {
+        <<interface>>
+        +evaluar(Metricas) Optional~Decision~
     }
     class ReglaPorTamano {
-        -long limitePequeno
-        -long limiteMediano
         +elegir(long bytes) Decision
     }
+    class ReglaPorLatencia
     class Decision {
         <<record>>
         +clasePlugin String
@@ -58,41 +60,54 @@ classDiagram
     class CargadorPlugins {
         +cargar(String nombreClase) AnalizadorTexto
     }
-    class PluginInvalidoException
     class SistemaAdaptativo {
         +procesar(Path archivo) Ejecucion
     }
     class Ejecucion {
         <<record>>
         +id Long
-        +fechaHora LocalDateTime
         +archivo String
         +tamanoBytes long
         +plugin String
         +motivo String
-        +palabras long
-        +lineas long
-        +palabraFrecuente String
+        +latenciaMs long
+        +conId(long) Ejecucion
+        +conMotivo(String) Ejecucion
     }
+
+    class ConfiguracionSistema {
+        <<record>>
+        +cargar(Path)$ ConfiguracionSistema
+        +desdeTexto(String)$ ConfiguracionSistema
+        +reglas() List~Regla~
+    }
+    class MiniJson {
+        +parsear(String)$ Object
+    }
+
     class RegistroEjecuciones {
         <<interface>>
-        +guardar(Ejecucion)
+        +guardar(Ejecucion) long
         +listar() List~Ejecucion~
+        +buscar(long) Optional~Ejecucion~
+        +actualizar(Ejecucion) boolean
+        +eliminar(long) boolean
+        +eliminarTodo() int
     }
-    class RegistroJdbc {
-        -ConfiguracionBd configuracion
-        +guardar(Ejecucion)
-        +listar() List~Ejecucion~
-    }
+    class RegistroJdbc
     class ConfiguracionBd {
         <<record>>
-        +url String
-        +usuario String
-        +clave String
         +cargar()$ ConfiguracionBd
     }
+
     class Ensamblador {
-        +crear(RegistroEjecuciones)$ SistemaAdaptativo
+        +crear(RegistroEjecuciones, ConfiguracionSistema)$ SistemaAdaptativo
+    }
+    class Aplicacion {
+        +ejecutar(String...) int
+    }
+    class Escenarios {
+        +ejecutar(String)
     }
     class Main
 
@@ -102,21 +117,30 @@ classDiagram
     AnalizadorTexto <|.. AnalizadorRapido
     AnalizadorTexto ..> ResultadoAnalisis : devuelve
 
+    Regla <|.. ReglaPorTamano
+    Regla <|.. ReglaPorLatencia
+    Regla ..> Metricas : lee
+    Regla ..> Decision : devuelve
+
     SistemaAdaptativo o-- MonitorTamano
-    SistemaAdaptativo o-- ReglaPorTamano
+    SistemaAdaptativo o-- MonitorLatencia
+    SistemaAdaptativo o-- "1..*" Regla
     SistemaAdaptativo o-- CargadorPlugins
     SistemaAdaptativo o-- RegistroEjecuciones
     SistemaAdaptativo ..> Ejecucion : crea
-    ReglaPorTamano ..> Decision : devuelve
     CargadorPlugins ..> AnalizadorTexto : crea por Reflection
-    CargadorPlugins ..> PluginInvalidoException : lanza
+
+    ConfiguracionSistema ..> MiniJson : lee con
+    ConfiguracionSistema ..> Regla : arma
 
     RegistroEjecuciones <|.. RegistroJdbc
     RegistroJdbc --> ConfiguracionBd
 
     Ensamblador ..> SistemaAdaptativo : arma
-    Main ..> Ensamblador
-    Main ..> RegistroJdbc
+    Escenarios ..> Ensamblador
+    Aplicacion ..> Escenarios
+    Aplicacion ..> RegistroEjecuciones
+    Main ..> Aplicacion
 ```
 
 ## Módulos
@@ -126,13 +150,13 @@ classDiagram
 | `plugin-api` | `AnalizadorTexto`, `ResultadoAnalisis` |
 | `plugins-java` | `AnalizadorBase`, `AnalizadorCompleto`, `AnalizadorPorLineas` |
 | `plugins-scala` | `AnalizadorRapido` |
-| `adaptive-core` | `MonitorTamano`, `ReglaPorTamano`, `Decision`, `CargadorPlugins`, `PluginInvalidoException`, `SistemaAdaptativo`, `Ejecucion`, `RegistroEjecuciones`, `RegistroException`, `Tamanos` |
+| `adaptive-core` | `MonitorTamano`, `MonitorLatencia`, `Metricas`, `Regla`, `ReglaPorTamano`, `ReglaPorLatencia`, `Decision`, `CargadorPlugins`, `SistemaAdaptativo`, `Ejecucion`, `RegistroEjecuciones`, `ConfiguracionSistema`, `MiniJson`, `Tamanos` y las excepciones |
 | `persistence` | `RegistroJdbc`, `ConfiguracionBd` |
-| `launcher` | `Ensamblador`, `Main` |
+| `launcher` | `Ensamblador`, `Aplicacion`, `Escenarios`, `Informe`, `RelojSimulado`, `Main` |
 
 ## Conceptos de POO que aparecen
 - **Encapsulamiento:** `ResultadoAnalisis` es inmutable, con constructor privado y fábricas estáticas.
 - **Clase abstracta y herencia:** `AnalizadorBase` (método plantilla) y sus dos hijas Java.
-- **Interfaces y polimorfismo:** el núcleo solo usa `AnalizadorTexto` y `RegistroEjecuciones`.
-- **Composición:** `SistemaAdaptativo` se arma con monitor, regla, cargador y registro.
-- **Colecciones, genéricos, streams y lambdas:** conteo de frecuencias en `AnalizadorBase` y los plugins Java.
+- **Interfaces y polimorfismo:** el núcleo solo usa `AnalizadorTexto`, `Regla` y `RegistroEjecuciones`.
+- **Composición:** `SistemaAdaptativo` se arma con monitores, reglas, cargador y registro.
+- **Colecciones, genéricos, streams y lambdas:** frecuencias de palabras, lista de reglas y reloj inyectable.

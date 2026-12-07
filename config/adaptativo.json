@@ -1,0 +1,16 @@
+{
+  "plugins": {
+    "pequeno": "pe.edu.utp.adaptativo.pluginsjava.AnalizadorCompleto",
+    "mediano": "pe.edu.utp.adaptativo.pluginsjava.AnalizadorPorLineas",
+    "grande": "pe.edu.utp.adaptativo.pluginscala.AnalizadorRapido"
+  },
+  "reglas": {
+    "tamano": {
+      "limitePequenoKB": 10,
+      "limiteMedianoKB": 1024
+    },
+    "latencia": {
+      "limiteMs": 500
+    }
+  }
+}

@@ -1,5 +1,7 @@
 package pe.edu.utp.adaptativo.core;
 
+import java.util.Optional;
+
 /**
  * Regla de adaptación: elige el plugin según el tamaño del archivo.
  *
@@ -11,7 +13,7 @@ package pe.edu.utp.adaptativo.core;
  *
  * <p>La regla no conoce clases concretas: recibe los nombres de los plugins por el constructor.</p>
  */
-public final class ReglaPorTamano {
+public final class ReglaPorTamano implements Regla {
 
     private final long limitePequeno;
     private final long limiteMediano;
@@ -56,6 +58,12 @@ public final class ReglaPorTamano {
             throw new IllegalArgumentException("El nombre del plugin no puede estar vacío");
         }
         return nombre;
+    }
+
+    /** Regla 1: siempre decide, según la métrica de tamaño. */
+    @Override
+    public Optional<Decision> evaluar(Metricas metricas) {
+        return Optional.of(elegir(metricas.tamanoBytes()));
     }
 
     /**
