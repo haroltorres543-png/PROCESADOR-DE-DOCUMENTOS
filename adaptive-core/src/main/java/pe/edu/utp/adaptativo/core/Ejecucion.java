@@ -1,0 +1,53 @@
+package pe.edu.utp.adaptativo.core;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Registro de una ejecución: qué archivo se analizó, qué plugin se usó, por qué y con qué resultado.
+ *
+ * @param id               identificador en la base de datos ({@code null} si aún no se guardó)
+ * @param fechaHora        momento de la ejecución
+ * @param archivo          ruta del archivo analizado
+ * @param tamanoBytes      tamaño del archivo
+ * @param plugin           nombre del plugin usado
+ * @param motivo           motivo de la decisión de la regla
+ * @param palabras         palabras contadas
+ * @param lineas           líneas contadas
+ * @param palabraFrecuente palabra más frecuente ({@code null} si el plugin no la calcula)
+ */
+public record Ejecucion(Long id, LocalDateTime fechaHora, String archivo, long tamanoBytes,
+                        String plugin, String motivo, long palabras, long lineas,
+                        String palabraFrecuente) {
+
+    public Ejecucion {
+        Objects.requireNonNull(fechaHora, "fechaHora");
+        Objects.requireNonNull(archivo, "archivo");
+        Objects.requireNonNull(plugin, "plugin");
+        Objects.requireNonNull(motivo, "motivo");
+    }
+
+    /**
+     * Crea una ejecución nueva (sin id) con la fecha y hora actuales.
+     *
+     * @param archivo          ruta del archivo
+     * @param tamanoBytes      tamaño en bytes
+     * @param plugin           nombre del plugin
+     * @param motivo           motivo de la decisión
+     * @param palabras         palabras contadas
+     * @param lineas           líneas contadas
+     * @param palabraFrecuente palabra más frecuente o {@code null}
+     * @return la ejecución
+     */
+    public static Ejecucion nueva(String archivo, long tamanoBytes, String plugin, String motivo,
+                                  long palabras, long lineas, String palabraFrecuente) {
+        return new Ejecucion(null, LocalDateTime.now(), archivo, tamanoBytes, plugin, motivo,
+                palabras, lineas, palabraFrecuente);
+    }
+
+    /** @return la palabra más frecuente, si el plugin la calculó */
+    public Optional<String> frecuente() {
+        return Optional.ofNullable(palabraFrecuente);
+    }
+}
